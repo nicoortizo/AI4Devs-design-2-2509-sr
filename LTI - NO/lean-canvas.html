@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Lean Canvas – LTI ATS</title>
+  <style>
+    :root {
+      --bg-page: #f3f4f6;
+      --bg-card: #ffffff;
+      --border: #d1d5db;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --title: #111827;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: var(--bg-page);
+      padding: 24px;
+      color: var(--text-main);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 16px;
+      font-size: 26px;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .canvas {
+      max-width: 1300px;
+      margin: 0 auto;
+      background: #e5e7eb;
+      padding: 12px;
+      border-radius: 10px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      grid-template-rows: auto auto auto;
+      gap: 8px;
+    }
+
+    .box {
+      background: var(--bg-card);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .box h2 {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--title);
+    }
+
+    .box h3 {
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .hint {
+      font-size: 11px;
+      font-style: italic;
+      color: var(--text-muted);
+    }
+
+    .box p {
+      font-size: 12px;
+      color: var(--text-main);
+    }
+
+    .box ul {
+      padding-left: 18px;
+    }
+
+    .box ul li {
+      font-size: 12px;
+      margin-bottom: 3px;
+      color: var(--text-main);
+    }
+
+    /* Layout Lean Canvas clásico (5 columnas, 3 filas) */
+    .problem             { grid-column: 1 / 2; grid-row: 1 / 2; }
+    .existing-alt        { grid-column: 1 / 2; grid-row: 2 / 3; }
+
+    .solution            { grid-column: 2 / 3; grid-row: 1 / 2; }
+    .key-metrics         { grid-column: 2 / 3; grid-row: 2 / 3; }
+
+    .uvp                 { grid-column: 3 / 4; grid-row: 1 / 2; }
+    .high-level          { grid-column: 3 / 4; grid-row: 2 / 3; }
+
+    .unfair              { grid-column: 4 / 5; grid-row: 1 / 2; }
+    .channels            { grid-column: 4 / 5; grid-row: 2 / 3; }
+
+    .segments            { grid-column: 5 / 6; grid-row: 1 / 2; }
+    .early-adopters      { grid-column: 5 / 6; grid-row: 2 / 3; }
+
+    .cost-structure      { grid-column: 1 / 4; grid-row: 3 / 4; }
+    .revenue-streams     { grid-column: 4 / 6; grid-row: 3 / 4; }
+
+    @media (max-width: 960px) {
+      .grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto;
+      }
+      .problem,
+      .existing-alt,
+      .solution,
+      .key-metrics,
+      .uvp,
+      .high-level,
+      .unfair,
+      .channels,
+      .segments,
+      .early-adopters,
+      .cost-structure,
+      .revenue-streams {
+        grid-column: 1 / -1;
+        grid-row: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>Lean Canvas – LTI ATS</h1>
+  <p class="subtitle">
+    Versión operativa para producto · ATS simple para equipos de RRHH pequeños (startups & pymes LATAM).
+  </p>
+
+  <div class="canvas">
+    <div class="grid">
+
+      <!-- PROBLEM -->
+      <section class="box problem">
+        <h2>Problema</h2>
+        <p class="hint">Top 3–4 dolores que debe resolver el producto</p>
+        <ul>
+          <li>No existe una vista única del proceso: candidatos y vacantes se gestionan en Excel, mail y WhatsApp.</li>
+          <li>Los recruiters no saben con claridad en qué etapa está cada candidato ni qué paso sigue.</li>
+          <li>Alta carga operativa: copiar/pegar CVs, actualizar columnas, armar correos repetitivos.</li>
+          <li>Hiring managers no dan feedback a tiempo porque las herramientas actuales les resultan incómodas.</li>
+        </ul>
+      </section>
+
+      <!-- EXISTING ALTERNATIVES -->
+      <section class="box existing-alt">
+        <h2>Alternativas actuales</h2>
+        <p class="hint">Cómo se resuelve hoy el problema</p>
+        <ul>
+          <li>Planillas (Excel/Sheets) + carpetas de CVs en Drive/Dropbox.</li>
+          <li>Correos y formularios básicos (Google Forms, Typeform) sin trazabilidad.</li>
+          <li>ATS “enterprise” pensados para corporaciones: caros, demasiado complejos para 1–5 recruiters.</li>
+        </ul>
+      </section>
+
+      <!-- SOLUTION -->
+      <section class="box solution">
+        <h2>Solución</h2>
+        <p class="hint">MVP funcional que debe construir producto</p>
+        <ul>
+          <li>Pipeline visual por vacante con etapas estándar y movimiento drag &amp; drop.</li>
+          <li>Fichas 360° de candidato (datos, CV, notas, etiquetas, historial de procesos).</li>
+          <li>Entrada de candidatos vía formulario web y correo dedicado, creando el registro automáticamente.</li>
+          <li>Programación de entrevistas y registro de feedback estructurado por entrevistador.</li>
+          <li>Envió de correos clave desde el ATS (confirmación, invitación, avance, rechazo) con plantillas.</li>
+        </ul>
+      </section>
+
+      <!-- KEY METRICS -->
+      <section class="box key-metrics">
+        <h2>Métricas clave</h2>
+        <p class="hint">Qué debe medir el producto desde la V1</p>
+        <ul>
+          <li><strong>Time-to-fill</strong> por vacante (apertura → contratación).</li>
+          <li><strong>Time-to-first-contact</strong> (candidato aplica → primer contacto).</li>
+          <li>% de vacantes gestionadas 100% dentro de LTI (sin volver a Excel).</li>
+          <li>Nº medio de candidatos con feedback registrado por vacante.</li>
+          <li>Retención mensual de cuentas y uso activo (recruiters e hiring managers).</li>
+        </ul>
+      </section>
+
+      <!-- UNIQUE VALUE PROPOSITION -->
+      <section class="box uvp">
+        <h2>Propuesta de valor única</h2>
+        <p class="hint">Mensaje central para orientar decisiones de producto</p>
+        <h3>Headline</h3>
+        <p>
+          <strong>LTI ATS</strong> es el sistema de reclutamiento diseñado para pymes y startups de LATAM
+          que reemplaza Excel y el caos del correo por un pipeline visual simple, colaborativo y medible,
+          operativo en menos de una semana.
+        </p>
+        <h3>Beneficios de producto</h3>
+        <ul>
+          <li>Onboarding ultra-rápido con flujos preconfigurados para perfiles tech y no-tech.</li>
+          <li>Toda la información del proceso (candidatos, entrevistas, feedback, correos) en un solo lugar.</li>
+          <li>Métricas de funnel listas desde el día 1 sin necesidad de BI.</li>
+        </ul>
+      </section>
+
+      <!-- HIGH LEVEL CONCEPT -->
+      <section class="box high-level">
+        <h2>High level concept</h2>
+        <p class="hint">Analogía fácil de recordar</p>
+        <p><strong>“Trello + Gmail para reclutamiento en pymes LATAM”</strong></p>
+        <ul>
+          <li>Trello → pipelines simples y visuales para gestionar procesos.</li>
+          <li>Gmail → foco en comunicaciones fluidas con candidatos.</li>
+        </ul>
+      </section>
+
+      <!-- UNFAIR ADVANTAGE -->
+      <section class="box unfair">
+        <h2>Ventaja injusta</h2>
+        <p class="hint">Lo que el producto/cultura puede explotar mejor que la competencia</p>
+        <ul>
+          <li>Enfoque exclusivo en empresas de 50–200 empleados con 1–5 recruiters (la mayoría de ATS no segmentan tan fino).</li>
+          <li>Flujos de selección, plantillas de correos y scorecards ya probados en startups de la región.</li>
+          <li>UX pensada para que los hiring managers casi no tengan que aprender una herramienta nueva.</li>
+        </ul>
+      </section>
+
+      <!-- CHANNELS -->
+      <section class="box channels">
+        <h2>Canales</h2>
+        <p class="hint">Cómo llega el producto a las manos del usuario</p>
+        <ul>
+          <li>Free trial con onboarding guiado dentro del producto (product-led growth).</li>
+          <li>Outbound y contenido en LinkedIn dirigido a founders y HR leads de startups/pymes.</li>
+          <li>Acuerdos con consultoras de RRHH que usan LTI como herramienta estándar de proyectos.</li>
+        </ul>
+      </section>
+
+      <!-- CUSTOMER SEGMENTS -->
+      <section class="box segments">
+        <h2>Segmentos de cliente</h2>
+        <p class="hint">Quién usa y quién paga</p>
+        <ul>
+          <li>Pymes y startups en LATAM (50–200 empleados) con 20–50 vacantes/año.</li>
+          <li>Equipos de RRHH/People pequeños (1–5 recruiters o HR generalists).</li>
+          <li>CTO, líderes de área y founders que participan en entrevistas y decisiones de hiring.</li>
+        </ul>
+      </section>
+
+      <!-- EARLY ADOPTERS -->
+      <section class="box early-adopters">
+        <h2>Early adopters</h2>
+        <p class="hint">Dónde priorizar discovery y primeros lanzamientos</p>
+        <ul>
+          <li>Startups tech B2B con necesidad fuerte de contratar developers y perfiles comerciales.</li>
+          <li>Empresas que ya usan Slack, Google Workspace o Microsoft 365 y están “sufriendo” con Excel.</li>
+          <li>Fundadores que hoy siguen de cerca todos los procesos de contratación.</li>
+        </ul>
+      </section>
+
+      <!-- COST STRUCTURE -->
+      <section class="box cost-structure">
+        <h2>Estructura de costos</h2>
+        <p class="hint">Input para roadmap y decisiones de arquitectura</p>
+        <ul>
+          <li>Equipo de producto e ingeniería (desarrollo de core ATS y futuras integraciones).</li>
+          <li>Infraestructura cloud (app, BD, almacenamiento de CVs, logs, monitorización).</li>
+          <li>Soporte y customer success (onboarding, formación, materiales de ayuda).</li>
+          <li>Marketing y ventas (contenido, campañas, comisiones de partners).</li>
+          <li>Costes legales y de cumplimiento (GDPR/LGPD, contratos, seguridad de datos).</li>
+        </ul>
+      </section>
+
+      <!-- REVENUE STREAMS -->
+      <section class="box revenue-streams">
+        <h2>Fuentes de ingreso</h2>
+        <p class="hint">Hipótesis de monetización a validar</p>
+        <ul>
+          <li>Suscripción SaaS mensual/anual por empresa según nº de usuarios y vacantes activas.</li>
+          <li>Plan “Growth” con módulos extra (multiposting, reportes avanzados, automatizaciones).</li>
+          <li>Servicios opcionales: onboarding asistido, configuración avanzada de flujos, consultoría de mejora de funnel.</li>
+        </ul>
+      </section>
+
+    </div>
+  </div>
+</body>
+</html>

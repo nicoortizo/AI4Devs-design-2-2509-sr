@@ -1,0 +1,103 @@
+@startuml C4_LTI_ATS_Code_Recruitment_Core
+' Incluimos C4 solo para mantener estilo coherente, pero el diagrama es UML de clases
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+skinparam style strictuml
+title LTI ATS - C4 Nivel 4: Código (Recruitment Core)
+
+class ApplicationService {
+  +createApplication(candidateId: UUID, jobId: UUID): JobApplication
+  +moveToStage(applicationId: UUID, stageId: UUID, userId: UUID): void
+  -validateTransition(currentStage: JobStage, nextStage: JobStage): void
+}
+
+class JobService {
+  +createJob(cmd: CreateJobCommand): Job
+  +updateJob(jobId: UUID, cmd: UpdateJobCommand): Job
+}
+
+class JobRepository {
+  +findById(jobId: UUID): Job
+  +save(job: Job): Job
+}
+
+class JobStageRepository {
+  +findById(stageId: UUID): JobStage
+  +findByJob(jobId: UUID): List<JobStage>
+}
+
+class CandidateRepository {
+  +findById(candidateId: UUID): Candidate
+  +save(candidate: Candidate): Candidate
+}
+
+class JobApplicationRepository {
+  +findById(applicationId: UUID): JobApplication
+  +save(application: JobApplication): JobApplication
+}
+
+class StageHistoryRepository {
+  +save(history: ApplicationStageHistory): void
+  +findByApplication(applicationId: UUID): List<ApplicationStageHistory>
+}
+
+class NotificationService {
+  +notifyStageChanged(application: JobApplication, newStage: JobStage): void
+  +notifyApplicationCreated(application: JobApplication): void
+}
+
+class Job {
+  -id: UUID
+  -tenantId: UUID
+  -title: String
+  -status: JobStatus
+}
+
+class JobStage {
+  -id: UUID
+  -jobId: UUID
+  -name: String
+  -position: int
+  -terminal: boolean
+}
+
+class Candidate {
+  -id: UUID
+  -tenantId: UUID
+  -firstName: String
+  -lastName: String
+  -email: String
+}
+
+class JobApplication {
+  -id: UUID
+  -tenantId: UUID
+  -candidateId: UUID
+  -jobId: UUID
+  -currentStageId: UUID
+  -status: ApplicationStatus
+}
+
+class ApplicationStageHistory {
+  -id: UUID
+  -applicationId: UUID
+  -stageId: UUID
+  -enteredAt: Instant
+  -changedByUserId: UUID
+}
+
+' Relaciones de código (servicios -> repos / entidades)
+ApplicationService --> JobRepository
+ApplicationService --> JobStageRepository
+ApplicationService --> CandidateRepository
+ApplicationService --> JobApplicationRepository
+ApplicationService --> StageHistoryRepository
+ApplicationService --> NotificationService
+
+JobService --> JobRepository
+
+JobApplicationRepository --> Job
+JobApplicationRepository --> Candidate
+StageHistoryRepository --> ApplicationStageHistory
+
+@enduml

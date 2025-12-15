@@ -1,0 +1,34 @@
+@startuml C2_LTI_ATS_Containers
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+LAYOUT_LEFT_RIGHT()
+SHOW_LEGEND()
+
+Person(recruiter, "Recruiter / HR", "Gestiona vacantes, candidatos y pipeline.")
+Person(hm, "Hiring Manager", "Revisa candidatos y da feedback.")
+Person(candidate, "Candidato", "Se postula a vacantes a través del navegador.")
+
+System_Boundary(lti, "LTI ATS (AWS)") {
+
+  Container(web, "LTI Web App", "SPA React/Next.js en S3 + CloudFront", "Interfaz web para usuarios internos y formulario público de candidatos.")
+  Container(cognito, "Amazon Cognito", "User Pool", "Autenticación, gestión de usuarios internos y emisión de JWT.")
+  Container(api, "LTI Core API", "API Gateway + AWS Lambda", "Endpoints REST del ATS (reclutamiento, candidatos, entrevistas, comunicación).")
+  ContainerDb(db, "Aurora PostgreSQL", "Relational Database", "Modelo de datos multi-tenant del ATS.")
+  Container(files, "S3 Attachments", "Object Storage", "CVs y adjuntos de candidatos.")
+  Container(ses, "Amazon SES", "Email Service", "Envía emails transaccionales.")
+  Container(cw, "CloudWatch", "Logs & Metrics", "Logs de aplicación y métricas técnicas.")
+}
+
+Rel(recruiter, web, "Usa", "HTTPS")
+Rel(hm, web, "Usa", "HTTPS")
+Rel(candidate, web, "Usa (formulario de vacante)", "HTTPS")
+
+Rel(web, cognito, "Login / refresh tokens", "OIDC")
+Rel(web, api, "Invoca API REST", "HTTPS + JWT")
+
+Rel(api, db, "Lee/escribe datos de dominio", "JDBC/ORM")
+Rel(api, files, "Sube/lee CVs y adjuntos", "SDK S3")
+Rel(api, ses, "Envía emails a candidatos y usuarios", "SDK SES")
+Rel(api, cw, "Escribe logs / métricas", "Logs")
+
+@enduml

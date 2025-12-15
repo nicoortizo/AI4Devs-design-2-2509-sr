@@ -1,0 +1,25 @@
+@startuml C1_LTI_ATS_Context
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+LAYOUT_LEFT_RIGHT()
+SHOW_LEGEND()
+
+Person(recruiter, "Recruiter / HR", "Gestiona vacantes, candidatos y pipeline.")
+Person(hm, "Hiring Manager", "Revisa candidatos, da feedback y decide contrataciones.")
+Person(candidate, "Candidato", "Se postula a vacantes a través de formularios web.")
+
+System_Boundary(lti, "LTI ATS (SaaS)") {
+  System(lti_ats, "LTI ATS", "Sistema ATS en la nube para startups y pymes LATAM.")
+}
+
+System_Ext(email, "Proveedor de Email (SES u otro)", "Envía correos transaccionales.")
+System_Ext(jobboards, "Portales de empleo / LinkedIn", "Origen de tráfico hacia las vacantes.")
+
+Rel(recruiter, lti_ats, "Gestiona procesos de selección", "Web")
+Rel(hm, lti_ats, "Consulta candidatos y decide contrataciones", "Web")
+Rel(candidate, lti_ats, "Se postula a vacantes y sigue su proceso", "Web")
+
+Rel(lti_ats, email, "Envía emails de confirmación, invitaciones y rechazos")
+Rel(jobboards, candidate, "Redirigen al formulario de la vacante")
+
+@enduml

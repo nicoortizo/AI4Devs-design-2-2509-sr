@@ -1,0 +1,100 @@
+@startuml LTI_ATS_C4_All_Levels
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+LAYOUT_LEFT_RIGHT()
+
+' ==========================================================
+' C1 – SYSTEM CONTEXT
+' ==========================================================
+title C1 – LTI ATS System Context
+
+Person(recruiter, "Recruiter / HR", "Gestiona procesos de selección.")
+Person(hm, "Hiring Manager", "Revisa candidatos y decide contrataciones.")
+Person(candidate, "Candidato", "Se postula a vacantes desde el navegador.")
+
+System_Boundary(lti_ctx, "LTI ATS (SaaS)") {
+  System(lti_ats, "LTI ATS", "Sistema ATS en la nube para startups y pymes LATAM.")
+}
+
+System_Ext(email_ext, "Servicio de Email", "SES u otro proveedor para correos transaccionales.")
+System_Ext(jobboards_ext, "Portales de Empleo / LinkedIn", "Redirigen candidatos al formulario de vacante.")
+
+Rel(recruiter, lti_ats, "Gestiona vacantes, candidatos y pipeline", "Web")
+Rel(hm, lti_ats, "Consulta candidatos y da feedback", "Web")
+Rel(candidate, lti_ats, "Se postula a vacantes y recibe notificaciones", "Web")
+
+Rel(lti_ats, email_ext, "Envía emails de confirmación, invitaciones y rechazos")
+Rel(jobboards_ext, candidate, "Redirige al candidato a la página de vacante")
+
+' ==========================================================
+' C2 – CONTAINERS (AWS)
+' ==========================================================
+newpage
+title C2 – LTI ATS Containers (AWS)
+
+Person(recruiter2, "Recruiter / HR", "Gestiona vacantes, candidatos y pipeline.")
+Person(hm2, "Hiring Manager", "Consulta candidatos y da feedback.")
+Person(candidate2, "Candidato", "Se postula a vacantes desde el navegador.")
+
+System_Boundary(lti_cont, "LTI ATS (AWS)") {
+
+  Container(web, "LTI Web App", "SPA React/Next.js en S3 + CloudFront")
+  Container(cognito, "Amazon Cognito", "User Pool para login y JWT")
+  Container(api, "LTI Core API", "API Gateway + AWS Lambda")
+
+  ContainerDb(db, "Aurora PostgreSQL", "Base de datos relacional multi-tenant")
+  Container(files, "S3 Attachments", "Almacenamiento de CVs y adjuntos")
+  Container(ses, "Amazon SES", "Servicio de email transaccional")
+  Container(cw, "CloudWatch", "Logs y métricas")
+}
+
+Rel(recruiter2, web, "Usa", "HTTPS")
+Rel(hm2, web, "Usa", "HTTPS")
+Rel(candidate2, web, "Usa (formulario público)", "HTTPS")
+
+Rel(web, cognito, "Login / refresco de tokens", "OIDC")
+Rel(web, api, "Invoca API REST", "HTTPS + JWT")
+
+Rel(api, db, "Lee/escribe datos de dominio", "SQL")
+Rel(api, files, "Sube/lee CVs y adjuntos", "S3 SDK")
+Rel(api, ses, "Envía emails a candidatos y usuarios", "SES SDK")
+Rel(api, cw, "Envía logs y métricas", "Logs")
+
+' ==========================================================
+' C3 – COMPONENTS (Recruitment Core dentro de LTI Core API)
+' ==========================================================
+newpage
+title C3 – LTI ATS Components (Recruitment Core / Job & Pipeline)
+
+Person(recruiter3, "Recruiter / HR", "Crea vacantes, gestiona pipeline y candidatos.")
+Person(hm3, "Hiring Manager", "Consulta candidatos y participa en decisiones.")
+
+Container_Boundary(api_core, "LTI Core API (Lambda)") {
+
+  ' Adaptadores HTTP
+  Component(jobCtrl, "JobController", "HTTP Controller para vacantes")
+  Component(appCtrl, "ApplicationController", "HTTP Controller para aplicaciones y pipeline")
+
+  ' Servicios de dominio
+  Component(jobSvc, "JobService", "Servicio de dominio para vacantes")
+  Component(pipeSvc, "PipelineService", "Servicio de dominio para etapas de pipeline")
+  Component(appSvc, "ApplicationService", "Servicio de dominio para aplicaciones y cambios de etapa")
+
+  ' Repositorios
+  Component(jobRepo, "JobRepository", "Repositorio de vacantes (Job)")
+  Component(stageRepo, "JobStageRepository", "Repositorio de etapas de pipeline (JobStage)")
+  Component(candRepo, "CandidateRepository", "Repositorio de candidatos (Candidate)")
+  Component(appRepo, "JobApplicationRepository", "Repositorio de aplicaciones (JobApplication)")
+  Component(stageHistRepo, "StageHistoryRepository", "Repositorio de historial de etapas")
+
+  ' Cross-cutting
+  Component(authCtx, "AuthContext", "Obtiene tenant/usuario/roles desde JWT")
+  Component(notifSvc, "NotificationService", "Dispara eventos internos y coordina emails")
+}
+
+ContainerDb(db3, "Aurora PostgreSQL", "Base de datos relacional")
+
+' Relaciones externas
+Rel(recruiter3, jobCtrl, "Crea/ed

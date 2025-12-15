@@ -1,0 +1,56 @@
+@startuml C3_LTI_ATS_Recruitment_Core
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+LAYOUT_LEFT_RIGHT()
+SHOW_LEGEND()
+
+Person(recruiter, "Recruiter / HR", "Crea vacantes, gestiona pipeline y candidatos.")
+Person(hm, "Hiring Manager", "Consulta candidatos, da feedback y decide contrataciones.")
+
+Container_Boundary(api, "LTI Core API (Lambda)") {
+
+  Component(jobCtrl, "JobController", "HTTP Controller", "Recibe peticiones REST para crear/editar/listar vacantes.")
+  Component(appCtrl, "ApplicationController", "HTTP Controller", "Recibe peticiones REST para crear aplicaciones y mover candidatos en el pipeline.")
+
+  Component(jobSvc, "JobService", "Domain Service", "Reglas de negocio de creación/edición de vacantes y cambios de estado.")
+  Component(pipeSvc, "PipelineService", "Domain Service", "Gestiona etapas de pipeline por vacante y valida transiciones.")
+  Component(appSvc, "ApplicationService", "Domain Service", "Crea aplicaciones, cambia etapas, registra historial y dispara eventos.")
+
+  Component(jobRepo, "JobRepository", "Repository", "Acceso a datos de vacantes (Job).")
+  Component(stageRepo, "JobStageRepository", "Repository", "Acceso a datos de etapas de pipeline (JobStage).")
+  Component(candRepo, "CandidateRepository", "Repository", "Acceso a datos de candidatos.")
+  Component(appRepo, "JobApplicationRepository", "Repository", "Acceso a datos de aplicaciones.")
+  Component(stageHistRepo, "StageHistoryRepository", "Repository", "Acceso al historial de etapas (ApplicationStageHistory).")
+
+  Component(authCtx, "AuthContext", "Cross-cutting", "Obtiene tenant, usuario y roles desde el JWT de Cognito.")
+  Component(notifSvc, "NotificationService", "Domain Service", "Publica eventos internos y coordina envíos de email (vía módulo de comunicación).")
+}
+
+ContainerDb(db, "Aurora PostgreSQL", "Relational Database", "Persistencia de vacantes, candidatos, aplicaciones y pipeline.")
+
+Rel(recruiter, jobCtrl, "Crea/edita/lista vacantes", "HTTP/JSON")
+Rel(recruiter, appCtrl, "Gestiona aplicaciones y pipeline", "HTTP/JSON")
+Rel(hm, appCtrl, "Consulta candidatos y estado", "HTTP/JSON")
+
+Rel(jobCtrl, authCtx, "Obtiene contexto de seguridad", "JWT claims")
+Rel(appCtrl, authCtx, "Obtiene contexto de seguridad", "JWT claims")
+
+Rel(jobCtrl, jobSvc, "Invoca casos de uso de vacantes")
+Rel(jobCtrl, pipeSvc, "Configura pipeline por vacante")
+Rel(appCtrl, appSvc, "Invoca casos de uso de aplicaciones / cambios de etapa")
+
+Rel(jobSvc, jobRepo, "CRUD de Job", "SQL")
+Rel(pipeSvc, stageRepo, "CRUD de JobStage", "SQL")
+Rel(appSvc, candRepo, "Lee Candidate", "SQL")
+Rel(appSvc, appRepo, "CRUD de JobApplication", "SQL")
+Rel(appSvc, stageHistRepo, "Registra ApplicationStageHistory", "SQL")
+
+Rel(appSvc, notifSvc, "Dispara eventos (ej. cambio de etapa, nueva aplicación)")
+
+Rel(jobRepo, db, "Lee/escribe", "SQL")
+Rel(stageRepo, db, "Lee/escribe", "SQL")
+Rel(candRepo, db, "Lee/escribe", "SQL")
+Rel(appRepo, db, "Lee/escribe", "SQL")
+Rel(stageHistRepo, db, "Lee/escribe", "SQL")
+
+@enduml

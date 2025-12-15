@@ -1,0 +1,330 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam usecaseBorderColor #4B5563
+skinparam usecaseBackgroundColor #F3F4F6
+skinparam actorStyle awesome
+
+actor "Recruiter" as R
+actor "Hiring Manager" as HM
+actor "HR Admin" as HA
+
+rectangle "Gestión de vacantes\n(LTI ATS)" as System {
+
+  usecase "CU-01.1\nCrear vacante" as UC_Crear
+  usecase "CU-01.2\nEditar vacante" as UC_Editar
+  usecase "CU-01.3\nPausar/Cerrar vacante" as UC_Cerrar
+  usecase "CU-01.4\nVer listado de vacantes" as UC_Listar
+  usecase "CU-01.5\nConfigurar pipeline\nde la vacante" as UC_Pipeline
+  usecase "CU-01.6\nAsignar responsables\nde la vacante" as UC_Asignar
+}
+
+' Asociaciones actores - casos de uso
+R  --> UC_Crear
+R  --> UC_Editar
+R  --> UC_Cerrar
+R  --> UC_Listar
+R  --> UC_Pipeline
+R  --> UC_Asignar
+
+HM --> UC_Listar
+HM --> UC_Pipeline
+
+HA --> UC_Crear
+HA --> UC_Editar
+HA --> UC_Cerrar
+HA --> UC_Listar
+HA --> UC_Asignar
+
+' Relaciones entre casos de uso (include / extend)
+
+UC_Crear  .> UC_Pipeline : <<include>>
+UC_Crear  .> UC_Asignar  : <<include>>
+UC_Crear  .> UC_Listar   : <<include>>
+
+UC_Editar .> UC_Pipeline : <<include>>
+UC_Editar .> UC_Asignar  : <<include>>
+
+UC_Cerrar .> UC_Listar   : <<include>>
+
+@enduml
+
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam usecaseBorderColor #4B5563
+skinparam usecaseBackgroundColor #F3F4F6
+skinparam actorStyle awesome
+
+actor "Candidato" as C
+actor "Recruiter" as R
+
+rectangle "Captura de candidatos\nvía formulario web (LTI ATS)" as System {
+
+  usecase "CU-02.1\nCompletar formulario\nde postulación" as UC_Form
+  usecase "CU-02.2\nAdjuntar CV" as UC_CV
+  usecase "CU-02.3\nEnviar postulación" as UC_Enviar
+  usecase "CU-02.4\nValidar datos\ndel formulario" as UC_Validar
+  usecase "CU-02.5\nCrear registro\nde candidato" as UC_CrearCand
+  usecase "CU-02.6\nAsociar candidato\na vacante" as UC_Asociar
+  usecase "CU-02.7\nNotificar recepción\nde postulación" as UC_Notif
+  usecase "CU-02.8\nMostrar candidato\nen pipeline" as UC_PipelineView
+}
+
+' Asociaciones actores - casos de uso
+C --> UC_Form
+C --> UC_CV
+C --> UC_Enviar
+
+C <-- UC_Notif   : "Confirmación"
+C <-- UC_Validar : "Errores de\nvalidación"
+
+R --> UC_PipelineView
+R --> UC_CrearCand
+R --> UC_Asociar
+
+' Relaciones entre casos de uso
+
+UC_Form .> UC_CV : <<include>>
+
+UC_Enviar  .> UC_Validar   : <<include>>
+UC_Validar .> UC_CrearCand : <<include>>
+
+UC_CrearCand .> UC_Asociar       : <<include>>
+UC_CrearCand .> UC_Notif         : <<include>>
+UC_CrearCand .> UC_PipelineView  : <<include>>
+
+@enduml
+
+
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam usecaseBorderColor #4B5563
+skinparam usecaseBackgroundColor #F3F4F6
+skinparam actorStyle awesome
+
+actor "Recruiter" as R
+actor "Hiring Manager" as HM
+
+rectangle "Búsqueda y filtrados básicos\n(LTI ATS)" as System {
+
+  usecase "CU-03.1\nAbrir vista\nde candidatos" as UC_Abrir
+  usecase "CU-03.2\nBuscar candidatos\npor texto" as UC_BuscarTexto
+  usecase "CU-03.3\nAplicar filtros\nbásicos" as UC_Filtrar
+  usecase "CU-03.4\nEjecutar búsqueda/\nfiltrado" as UC_Ejecutar
+  usecase "CU-03.5\nMostrar lista de\nresultados" as UC_Resultados
+  usecase "CU-03.6\nVer ficha 360°\ndel candidato" as UC_Ficha
+}
+
+' Asociaciones actores - casos de uso
+R  --> UC_Abrir
+R  --> UC_BuscarTexto
+R  --> UC_Filtrar
+R  --> UC_Ficha
+
+HM --> UC_Abrir
+HM --> UC_BuscarTexto
+HM --> UC_Filtrar
+HM --> UC_Ficha
+
+' Relaciones entre casos de uso
+
+UC_Abrir .> UC_BuscarTexto : <<include>>
+UC_Abrir .> UC_Filtrar     : <<include>>
+
+UC_BuscarTexto .> UC_Ejecutar : <<include>>
+UC_Filtrar     .> UC_Ejecutar : <<include>>
+
+UC_Ejecutar  .> UC_Resultados : <<include>>
+UC_Resultados .> UC_Ficha     : <<include>>
+
+@enduml
+
+
+
+
+@startuml
+hide circle
+skinparam linetype ortho
+
+entity Tenant {
+  *id
+  --
+  name
+  slug
+  country
+  timezone
+}
+
+entity User {
+  *id
+  --
+  tenant_id
+  name
+  email
+  role
+  is_active
+}
+
+entity Job {
+  *id
+  --
+  tenant_id
+  title
+  department
+  location
+  status
+}
+
+entity JobStage {
+  *id
+  --
+  job_id
+  name
+  position
+  is_terminal
+}
+
+entity Candidate {
+  *id
+  --
+  tenant_id
+  first_name
+  last_name
+  email
+  phone
+}
+
+entity JobApplication {
+  *id
+  --
+  tenant_id
+  candidate_id
+  job_id
+  current_stage_id
+  status
+  applied_at
+}
+
+entity ApplicationStageHistory {
+  *id
+  --
+  job_application_id
+  job_stage_id
+  entered_at
+  left_at
+}
+
+entity Interview {
+  *id
+  --
+  job_application_id
+  scheduled_start_at
+  scheduled_end_at
+  type
+  status
+}
+
+entity InterviewFeedback {
+  *id
+  --
+  interview_id
+  user_id
+  rating
+  recommendation
+}
+
+entity EmailTemplate {
+  *id
+  --
+  tenant_id
+  code
+  name
+}
+
+entity EmailMessage {
+  *id
+  --
+  tenant_id
+  candidate_id
+  job_application_id
+  template_id
+  status
+}
+
+entity Note {
+  *id
+  --
+  tenant_id
+  candidate_id
+  job_application_id
+  job_id
+  author_user_id
+}
+
+entity Tag {
+  *id
+  --
+  tenant_id
+  name
+  type
+}
+
+entity CandidateTag {
+  *candidate_id
+  *tag_id
+}
+
+entity Attachment {
+  *id
+  --
+  tenant_id
+  candidate_id
+  job_application_id
+  file_name
+  is_cv
+}
+
+entity ConsentLog {
+  *id
+  --
+  candidate_id
+  version
+  consented_at
+}
+
+Tenant ||--o{ User
+Tenant ||--o{ Job
+Tenant ||--o{ Candidate
+Tenant ||--o{ Tag
+Tenant ||--o{ EmailTemplate
+
+Job ||--o{ JobStage
+Job ||--o{ JobApplication
+
+Candidate ||--o{ JobApplication
+Candidate ||--o{ Attachment
+Candidate ||--o{ ConsentLog
+Candidate ||--o{ EmailMessage
+Candidate ||--o{ Note
+Candidate ||--o{ CandidateTag
+
+JobStage ||--o{ ApplicationStageHistory
+JobApplication ||--o{ ApplicationStageHistory
+JobApplication ||--o{ Interview
+JobApplication ||--o{ EmailMessage
+JobApplication ||--o{ Note
+JobApplication ||--o{ Attachment
+
+Interview ||--o{ InterviewFeedback
+
+Tag ||--o{ CandidateTag
+
+User ||--o{ InterviewFeedback
+User ||--o{ Note
+
+EmailTemplate ||--o{ EmailMessage
+
+@enduml
+
